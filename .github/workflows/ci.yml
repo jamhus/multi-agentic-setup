@@ -1,0 +1,64 @@
+# Builds and tests every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install client packages
+        run: npm ci
+        working-directory: client
+
+      # The Debug build also regenerates the TypeScript types, so the client packages must be installed first.
+      - name: Build API and generate client types
+        run: dotnet build
+
+      - name: Check that the generated types are committed
+        run: |
+          if [ -n "$(git status --porcelain -- client/src/models/rawmodels)" ]; then
+            git diff -- client/src/models/rawmodels
+            echo "::error::The generated types are out of date. Build the API locally and commit client/src/models/rawmodels."
+            exit 1
+          fi
+
+      - name: Test API
+        run: dotnet test --no-build
+
+      - name: Typecheck client
+        run: npm run typecheck
+        working-directory: client
+
+      - name: Test client
+        run: npm test
+        working-directory: client
+
+      - name: Build client for production
+        run: npm run build
+        working-directory: client
+        env:
+          VITE_API_BASE_URL: https://api.example.com # only checks that the build works; nothing is deployed

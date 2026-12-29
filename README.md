@@ -41,6 +41,9 @@ Nothing falls back to localhost in production:
 - Validation uses FluentValidation through FastEndpoints `Validator<TRequest>`; no extra package is needed.
 - Node.js 22.13 or later is required. jsdom is kept at version 29 because jsdom 30+ requires Node 22.22+.
 
+### CI
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: build, a check that the generated types are committed, API tests, typecheck, client tests and a production build. It does not deploy anything.
+
 ## Client type generation
 - Every Debug build of the API starts the app in export mode (`--export-openapi-docs true`), writes `api/obj/openapi/v1.json` and exits, then runs `npm run generate:models` (`client/scripts/generate-models.mjs`).
 - The results are `schema.d.ts` and `paths.d.ts` in `client/src/models/rawmodels/`. `schema.d.ts` contains only DTO types: one `export interface` per record and one `export type` string union per enum that an endpoint exposes, named like the C# type (e.g. `import type { HealthResponse } from '../models/rawmodels/schema'`). DTOs no endpoint uses are not generated.

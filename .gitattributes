@@ -1,2 +1,4 @@
 # Shell scripts must have LF line endings, also when checked out on Windows.
 *.sh text eol=lf
+# Generated with LF; keeps them from showing as changed after every build on Windows.
+client/src/models/rawmodels/*.d.ts text eol=lf

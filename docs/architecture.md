@@ -14,5 +14,6 @@
 - Every Debug build exports `api/obj/openapi/v1.json` via FastEndpoints' export mode (no running API needed) and runs `npm run generate:models`, producing `client/src/models/rawmodels/schema.d.ts` via `client/scripts/generate-models.mjs`: only DTO types (an interface per record, a string union per enum), with helper schemas for collections, dictionaries and primitives inlined. The same script writes `paths.d.ts` (routes, for `openapi-fetch` only), which imports the DTO types from `schema.d.ts`. `npm run typecheck` checks the code that uses them.
 - Validation: FluentValidation via FastEndpoints `Validator<TRequest>` (FluentValidation 12 comes with FastEndpoints 9).
 - Tests: `tests/<Name>.Api.Tests` (xUnit v3 + FastEndpoints.Testing + Shouldly, in-memory API via `AppFixture<Program>`, run on Microsoft.Testing.Platform via `global.json`); client tests with Vitest + Testing Library in jsdom, next to the code.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) builds and tests every push to `main` and every pull request, and fails if the generated types are not committed. Deployment is decided per project.
 - Product direction lives in `docs/vision.md`; the overall plan with slices in build order lives in `docs/roadmap.md`; implementation plans live in `docs/plans/`.
 - This starter intentionally has no persistence, auth, or business domain beyond Health.
