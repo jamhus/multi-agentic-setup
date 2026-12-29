@@ -89,7 +89,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The book was created. */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -120,7 +120,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The book. */
+            /** @description Success */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -129,7 +129,7 @@ export interface operations {
                     "application/json": BookDetailsResponse;
                 };
             };
-            /** @description No book has this id. */
+            /** @description Not Found */
             404: {
                 headers: {
                     [name: string]: unknown;

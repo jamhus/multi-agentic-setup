@@ -10,7 +10,7 @@
 - Share a response record only when operations return exactly the same representation, and place it directly in `api/Features/<Feature>/`. The same goes for validation rules shared within the feature.
 - Domain models and enums live in `api/Models/` (namespace `<Name>.Api.Models`), e.g. `Book.cs` and `BookGenre.cs`. Models are entity classes with properties, and data annotations for the database where needed; request and response types are records, validated only by validators. Request and response records never go there, and endpoints never return a domain model.
 - Required enums and other value types are nullable in request records with a `NotNull` rule; otherwise a missing value silently becomes the default.
-- Declare responses other than 200, such as 201 and 404, in a separate `Summary<TEndpoint>` class, so that they appear in the OpenAPI document.
+- An endpoint that can answer with anything other than 200 declares its responses with `[ProducesResponseType(typeof(BookDetailsResponse), 201)]` or `[ProducesResponseType(404)]`, including 200 if it is used, so that they appear in the OpenAPI document. 400 is added automatically when there is a validator. Do not import `Microsoft.AspNetCore.Mvc`; the alias is in `api/GlobalUsings.cs`.
 - Validators belong in separate files in their operation's folder: inherit FastEndpoints `Validator<TRequest>` (FluentValidation, included with FastEndpoints; do not add a separate FluentValidation package reference).
 - Keep business logic owned by each slice; extract shared services only when justified.
 - Do not introduce unnecessary interfaces, repositories, or service layers.

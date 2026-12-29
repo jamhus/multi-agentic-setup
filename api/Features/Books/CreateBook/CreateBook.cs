@@ -6,6 +6,7 @@ namespace MultiAgenticSetup.Api.Features.Books;
 
 [AllowAnonymous]
 [HttpPost("/books")]
+[ProducesResponseType(typeof(BookDetailsResponse), 201)]
 public class CreateBook(BookStore store) : Endpoint<CreateBookRequest, BookDetailsResponse>
 {
     public override Task HandleAsync(CreateBookRequest req, CancellationToken ct)

@@ -36,8 +36,8 @@ Files in `api/Features/Books/`:
 BookStore.cs             in-memory store, registered as a singleton
 BookDetailsResponse.cs   shared: returned by GetBookById and CreateBook
 GetBookList/             GetBookList.cs, BookListItemResponse.cs
-GetBookById/             GetBookById.cs, GetBookByIdRequest.cs, GetBookByIdSummary.cs
-CreateBook/              CreateBook.cs, CreateBookRequest.cs, CreateBookValidator.cs, CreateBookSummary.cs
+GetBookById/             GetBookById.cs, GetBookByIdRequest.cs
+CreateBook/              CreateBook.cs, CreateBookRequest.cs, CreateBookValidator.cs
 ```
 
 DTOs and validation rules:
@@ -68,7 +68,7 @@ Checked against a running API in a temporary copy:
 - **`Genre` is nullable in the request, with a `NotNull` rule.** Otherwise a missing genre silently becomes the first enum value. The generated type becomes `null | BookGenre`, which also suits an unselected dropdown.
 - **Numbers are not accepted as enum values.** Today `"genre": 99` is saved and returned as `99`. `allowIntegerValues: false` fixes it for the whole API.
 - **An unknown genre gives a technical 400 message** from the JSON parser under `errors.genre`. Accepted: the form uses a dropdown, so users cannot cause it.
-- **201 and 404 are declared in separate `Summary<TEndpoint>` classes,** so that they appear in the OpenAPI document. Endpoints with attribute-based routing have no `Configure` method to do it in.
+- **201 and 404 are declared with `[ProducesResponseType]`,** so that they appear in the OpenAPI document. Changed after the build at the user's request: it replaced separate `Summary<TEndpoint>` classes, which gave the same status codes and response types.
 
 Other:
 - `BookStore` is a concrete class without an interface, per the conventions. It is thread-safe because it is a singleton.
