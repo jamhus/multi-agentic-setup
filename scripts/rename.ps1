@@ -42,7 +42,7 @@ $files = Get-ChildItem -Path $root -Recurse -File | Where-Object {
     $parts = $relative -split '[\\/]'
     ($extensions -contains $_.Extension.ToLowerInvariant()) -and
     -not ($parts | Where-Object { $excludedDirs -contains $_ }) -and
-    ($_.Name -ne 'schema.d.ts')
+    (@('schema.d.ts', 'paths.d.ts') -notcontains $_.Name)
 }
 
 foreach ($file in $files) {

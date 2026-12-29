@@ -38,14 +38,15 @@ The client reads the API address from `VITE_API_BASE_URL` in `client/.env.develo
 
 ## Client type generation
 - Every Debug build of the API starts the app in export mode (`--export-openapi-docs true`), writes `api/obj/openapi/v1.json` and exits, then runs `npm run generate:models` (`client/scripts/generate-models.mjs`).
-- The result is `client/src/models/rawmodels/schema.d.ts`, containing only DTO types: one `export interface` per record and one `export type` string union per enum that an endpoint exposes, named like the C# type (e.g. `import type { HealthResponse } from '../models/rawmodels/schema'`). DTOs no endpoint uses are not generated.
-- Collections, dictionaries and dates are written inline (`ProductResponse[]`, `{ [key: string]: string }`, `string`). Route and operation types (`paths`, `operations`) are not generated. A record without properties is not exported.
-- The script uses `openapi-typescript` as a library for the type mapping and keeps only `components.schemas`.
+- The results are `schema.d.ts` and `paths.d.ts` in `client/src/models/rawmodels/`. `schema.d.ts` contains only DTO types: one `export interface` per record and one `export type` string union per enum that an endpoint exposes, named like the C# type (e.g. `import type { HealthResponse } from '../models/rawmodels/schema'`). DTOs no endpoint uses are not generated.
+- Collections, dictionaries and dates are written inline (`ProductResponse[]`, `{ [key: string]: string }`, `string`). A record without properties is not exported.
+- `paths.d.ts` describes routes, methods, parameters and responses. `client/src/api/client.ts` gives it to `openapi-fetch`, so a wrong route, method, parameter or body is a compile error. You never need to open or import it elsewhere.
+- The script uses `openapi-typescript` as a library for the type mapping.
 - The API does not need to be running. Hot Reload does not regenerate types; rebuild after DTO changes.
 - If `client/node_modules` is missing, the build skips generation with a warning.
 - `npm run generate:models` can be run by hand; it reads the last exported `v1.json`.
 - Schema names are short class names, so DTO names must be unique across the API. Enums are serialized as strings and become string-literal unions.
-- React Query hooks and API fetch functions are handwritten, not generated.
+- React Query hooks and API fetch functions are handwritten, not generated. Fetch functions use `api` and `unwrap` from `client/src/api/client.ts`; `unwrap` throws `ApiError` with the status and any validation errors per field.
 
 ## Workflow
 - After API contract changes: build, then `npm run typecheck` in `client`.

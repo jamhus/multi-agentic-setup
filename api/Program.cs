@@ -14,7 +14,11 @@ builder.Services.AddCors(options => options.AddPolicy("Client", policy =>
 var app = builder.Build();
 app.UseHttpsRedirection();
 app.UseCors("Client");
-app.UseFastEndpoints(c => c.Serializer.Options.Converters.Add(new JsonStringEnumConverter()));
+app.UseFastEndpoints(c =>
+{
+    c.Endpoints.ShortNames = true; // operation ids like "GetHealth" instead of the full namespace
+    c.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
+});
 app.MapOpenApi();
 
 // Writes obj/openapi/v1.json and exits when started with --export-openapi-docs true (used by the build).

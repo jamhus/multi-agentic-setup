@@ -15,7 +15,7 @@
   <!--
     After every Debug build: export the OpenAPI document (the app starts briefly in export mode on a
     random free port, so a running API does not block it, and exits), then generate
-    client/src/models/rawmodels/schema.d.ts with scripts/generate-models.mjs (DTO types only).
+    client/src/models/rawmodels/ (schema.d.ts and paths.d.ts) with scripts/generate-models.mjs.
   -->
   <Target Name="GenerateClientModels" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
     <Warning Condition="!Exists('$(ClientDir)/node_modules')" Text="Skipping client model generation: run 'npm install' in client first." />

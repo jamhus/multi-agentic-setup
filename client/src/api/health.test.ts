@@ -13,12 +13,14 @@ describe('getHealth', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(getHealth()).resolves.toEqual(body);
-    expect(fetchMock).toHaveBeenCalledWith(`${apiBaseUrl}/health`, expect.anything());
+    const request = fetchMock.mock.calls[0][0] as Request;
+    expect(request.method).toBe('GET');
+    expect(request.url).toBe(`${apiBaseUrl}/health`);
   });
 
   it('throws when the API returns an error status', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({}, 503)));
 
-    await expect(getHealth()).rejects.toThrow('Health request failed: 503');
+    await expect(getHealth()).rejects.toThrow('API request failed: 503');
   });
 });

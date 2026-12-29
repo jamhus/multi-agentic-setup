@@ -1,8 +1,3 @@
-import type { HealthResponse } from '../models/rawmodels/schema';
-import { apiBaseUrl } from './config';
+import { api, unwrap } from './client';
 
-export const getHealth = async (signal?: AbortSignal): Promise<HealthResponse> => {
-  const response = await fetch(`${apiBaseUrl}/health`, { signal });
-  if (!response.ok) throw new Error(`Health request failed: ${response.status}`);
-  return response.json() as Promise<HealthResponse>;
-};
+export const getHealth = (signal?: AbortSignal) => unwrap(api.GET('/health', { signal }));

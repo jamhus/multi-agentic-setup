@@ -31,6 +31,6 @@ describe('HealthStatus', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
     renderWithQueryClient();
 
-    expect(await screen.findByText('Health request failed: 500')).toHaveClass('alert-danger');
+    expect(await screen.findByText('API request failed: 500')).toHaveClass('alert-danger');
   });
 });

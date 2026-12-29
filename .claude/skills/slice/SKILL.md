@@ -28,7 +28,7 @@ You are the main session and orchestrate the project agents in `.claude/agents/`
 3. Continue only when the user explicitly approves the plan ("approved", "godkänd", "kör" or equivalent). Then set `Status: Approved` and `Approved: <today's date>, by the user` in the plan file, and in the roadmap link the plan and set the slice to *In progress*.
 
 ## 3. Build (developer)
-Start the `developer` agent with the plan's path. Instruct it to implement exactly the approved scope, follow `CLAUDE.md`, build the solution (which regenerates `client/src/models/rawmodels/schema.d.ts`), run `npm run typecheck` in `client`, and report the files it changed and any deviation it needed. If it reports that the plan cannot be implemented as written, stop and ask the user.
+Start the `developer` agent with the plan's path. Instruct it to implement exactly the approved scope, follow `CLAUDE.md`, build the solution (which regenerates the types in `client/src/models/rawmodels/`), run `npm run typecheck` in `client`, and report the files it changed and any deviation it needed. If it reports that the plan cannot be implemented as written, stop and ask the user.
 
 ## 4. Test (tester)
 Start the `tester` agent with the plan's path and the developer's list of changed files. Instruct it to add tests per the Testing section of `CLAUDE.md` (endpoints, validators, fetch functions, pages) and run `dotnet test --solution <Name>.sln`, `npm test` and `npm run typecheck`, reporting failures with test names and output.
