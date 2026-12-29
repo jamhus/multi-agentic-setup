@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Serve the dev server over HTTPS with the trusted ASP.NET Core development certificate.
@@ -30,9 +31,15 @@ const test = {
   environment: 'jsdom',
   setupFiles: ['./src/test/setup.ts'],
   include: ['src/**/*.test.{ts,tsx}'],
+  env: { VITE_API_BASE_URL: 'https://api.test' },
 };
 
 export default defineConfig(({ command, mode }) => {
+  // An empty value is allowed: the API is then on the same origin as the client.
+  if (command === 'build' && loadEnv(mode, import.meta.dirname).VITE_API_BASE_URL === undefined) {
+    throw new Error('VITE_API_BASE_URL is not set. Set it as an environment variable or in client/.env.production.');
+  }
+
   // HTTPS only for `npm run dev`, not for builds or tests.
   if (command !== 'serve' || mode === 'test') return { plugins: [react()], test };
 

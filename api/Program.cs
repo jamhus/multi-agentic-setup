@@ -8,8 +8,10 @@ builder.Services.AddFastEndpoints().OpenApiDocument(o =>
     o.ShortSchemaNames = true;
     o.EnableJWTBearerAuth = false;
 });
+// Cors:AllowedOrigins in appsettings.Development.json; in production e.g. the variable Cors__AllowedOrigins__0.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("Client", policy =>
-    policy.WithOrigins("https://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 app.UseHttpsRedirection();

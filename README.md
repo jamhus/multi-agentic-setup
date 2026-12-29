@@ -28,7 +28,12 @@ The API serves `https://localhost:5001/health` and `https://localhost:5001/opena
 
 HTTPS uses the ASP.NET Core development certificate for both the API and the Vite dev server. On first `npm run dev`, `vite.config.ts` exports it as PEM files to `~/.aspnet/https/` (outside the repo, never committed), and exports it again when it has expired. If the browser does not trust it, run `dotnet dev-certs https --trust` yourself.
 
-The client reads the API address from `VITE_API_BASE_URL` in `client/.env.development` via `client/src/api/config.ts`.
+The client reads the API address from `VITE_API_BASE_URL` in `client/.env.development` via `client/src/api/config.ts`. The API reads the allowed client origins (CORS) from `Cors:AllowedOrigins` in `api/appsettings.Development.json`.
+
+### Production settings
+Nothing falls back to localhost in production:
+- **Client:** set `VITE_API_BASE_URL` (environment variable or `client/.env.production`) before `npm run build`; the build stops without it. Set it to an empty value if the API is on the same origin as the client. The value ends up in the public JavaScript, so never put secrets in `VITE_` variables.
+- **API:** set the client's address in `Cors:AllowedOrigins`, e.g. the environment variable `Cors__AllowedOrigins__0=https://app.example.com`. Without it, no other origin is allowed.
 
 ## Tests
 - Backend: `tests/MultiAgenticSetup.Api.Tests` (xUnit v3, FastEndpoints.Testing, Shouldly). Run `dotnet test --solution MultiAgenticSetup.sln` from the repo root, or use Test Explorer in Visual Studio. `global.json` opts in to Microsoft.Testing.Platform, which the .NET 10 SDK requires for xUnit v3.
