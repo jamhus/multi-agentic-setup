@@ -7,7 +7,10 @@
 - One folder per operation: `api/Features/<Feature>/<Operation>/` with the endpoint, its request and response records and its validator, each in its own file (e.g. `Features/Books/CreateBook/CreateBook.cs`, `CreateBookRequest.cs`, `CreateBookValidator.cs`).
 - The namespace stops at the feature (`<Name>.Api.Features.<Feature>`), because an operation namespace would clash with the endpoint class of the same name.
 - Each operation has its own request record, even when create and update look almost the same; no shared base class. List and detail responses are separate records; do not reuse one with null fields.
-- Share a response record only when operations return exactly the same representation, and place it directly in `api/Features/<Feature>/`. The same goes for enums and validation rules shared within the feature.
+- Share a response record only when operations return exactly the same representation, and place it directly in `api/Features/<Feature>/`. The same goes for validation rules shared within the feature.
+- Domain models and enums live in `api/Models/` (namespace `<Name>.Api.Models`), e.g. `Book.cs` and `BookGenre.cs`. Models are entity classes with properties, and data annotations for the database where needed; request and response types are records, validated only by validators. Request and response records never go there, and endpoints never return a domain model.
+- Required enums and other value types are nullable in request records with a `NotNull` rule; otherwise a missing value silently becomes the default.
+- Declare responses other than 200, such as 201 and 404, in a separate `Summary<TEndpoint>` class, so that they appear in the OpenAPI document.
 - Validators belong in separate files in their operation's folder: inherit FastEndpoints `Validator<TRequest>` (FluentValidation, included with FastEndpoints; do not add a separate FluentValidation package reference).
 - Keep business logic owned by each slice; extract shared services only when justified.
 - Do not introduce unnecessary interfaces, repositories, or service layers.

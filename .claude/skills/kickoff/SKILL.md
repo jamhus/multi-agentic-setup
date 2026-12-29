@@ -49,3 +49,5 @@ Approving the roadmap approves the direction and order, not the implementation. 
 
 ## 5. Hand over
 Summarize in a few lines what was decided and what is still open, and give the command for the first slice: `/slice <first slice>`. Recommend running it in a new session, so it starts from the documents and not from this discussion. Do not start it yourself.
+
+If `scripts/remove-example.ps1` exists, the project still contains the Books example slice. Tell the user that it is there to copy patterns from, and that the script removes it once the first own slice is done. Never treat the example as part of the product.

@@ -58,6 +58,7 @@ Nothing falls back to localhost in production:
 
 ## Workflow
 - After API contract changes: build, then `npm run typecheck` in `client`.
+- `api/Features/Books` and `client/src/pages/books` are an example slice to copy patterns from (plan: `docs/plans/001-books-example.md`). Remove it with `.\scripts\remove-example.ps1` once your first own slice is done. <!-- example:books -->
 - Product vision lives in `docs/vision.md`, the overall plan in `docs/roadmap.md` and the plan for each slice in `docs/plans/`.
 - `/kickoff <idea>` (`.claude/skills/kickoff/SKILL.md`) is the starting point: idea discussion → vision → your approval → roadmap → your approval. It writes no code. Run it again later to change the vision or the roadmap.
 - Agent definitions live in `.claude/agents/`. The architect and reviewer have read-only tools. The developer and tester are limited by `.claude/hooks/agent-guard.mjs`: no git commands that commit, push or discard work, and edits only within their role. The hook requires that you have trusted the repo folder in Claude Code, and it does not check files written by shell commands. Start with a design discussion, then delegate one approved slice at a time.

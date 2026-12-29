@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
+using MultiAgenticSetup.Api.Features.Books; // example:books
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddFastEndpoints().OpenApiDocument(o =>
@@ -12,6 +13,7 @@ builder.Services.AddFastEndpoints().OpenApiDocument(o =>
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("Client", policy =>
     policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddSingleton<BookStore>(); // example:books
 
 var app = builder.Build();
 app.UseHttpsRedirection();
@@ -19,7 +21,7 @@ app.UseCors("Client");
 app.UseFastEndpoints(c =>
 {
     c.Endpoints.ShortNames = true; // operation ids like "GetHealth" instead of the full namespace
-    c.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
+    c.Serializer.Options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
 });
 app.MapOpenApi();
 
