@@ -1,8 +1,8 @@
 # Product vision
 
-> Fill this in at the start of every project. All agents read it before any task.
+> Fill this in at the start of every project with `/kickoff <idea>`. All agents read it before any task.
 > Keep it short and concrete. If a plan or change conflicts with this vision, the agent must point it out instead of guessing.
-> Status: **Not filled in** (change to *Active* when written).
+> Status: **Not filled in** (then *Draft*, and *Active* after the user's explicit approval).
 
 ## Purpose
 What problem does this project solve, and why does it matter?

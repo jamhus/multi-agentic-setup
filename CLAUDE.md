@@ -4,8 +4,11 @@
 - ASP.NET Core + FastEndpoints, vertical slices, attribute-based routing.
 - One endpoint per operation. Prefer `Endpoint<TRequest,TResponse>` or `EndpointWithoutRequest<TResponse>`.
 - Use typed `Send.OkAsync(...)` responses where appropriate.
-- All API request and response records belong centrally in `api/Models/Dtos/**`.
-- Validators belong in separate files within their feature: inherit FastEndpoints `Validator<TRequest>` (FluentValidation, included with FastEndpoints; do not add a separate FluentValidation package reference).
+- One folder per operation: `api/Features/<Feature>/<Operation>/` with the endpoint, its request and response records and its validator, each in its own file (e.g. `Features/Books/CreateBook/CreateBook.cs`, `CreateBookRequest.cs`, `CreateBookValidator.cs`).
+- The namespace stops at the feature (`<Name>.Api.Features.<Feature>`), because an operation namespace would clash with the endpoint class of the same name.
+- Each operation has its own request record, even when create and update look almost the same; no shared base class. List and detail responses are separate records; do not reuse one with null fields.
+- Share a response record only when operations return exactly the same representation, and place it directly in `api/Features/<Feature>/`. The same goes for enums and validation rules shared within the feature.
+- Validators belong in separate files in their operation's folder: inherit FastEndpoints `Validator<TRequest>` (FluentValidation, included with FastEndpoints; do not add a separate FluentValidation package reference).
 - Keep business logic owned by each slice; extract shared services only when justified.
 - Do not introduce unnecessary interfaces, repositories, or service layers.
 
@@ -34,10 +37,12 @@
 
 ## Workflow
 - Read `CLAUDE.md`, `docs/vision.md` and `docs/architecture.md` before starting any task, then the current approved plan in `docs/plans/` before making changes.
-- `docs/vision.md` is the user's product vision. Plans and changes must serve it; point out conflicts instead of guessing. If it is not filled in, ask the user to fill it in before planning features.
+- `docs/vision.md` is the user's product vision. Plans and changes must serve it; point out conflicts instead of guessing. If it is not filled in, ask the user to run `/kickoff` before planning features.
+- `docs/roadmap.md` is the overall plan: slices in build order with their status. An approved roadmap sets direction and order; it does not approve implementation of any slice.
 - If no approved implementation plan exists, the Architect agent must help create one.
 - Plans live in `docs/plans/` (one file per slice, from `_template.md`; see `docs/plans/README.md`). The main session saves the Architect's proposal as *Draft* and sets *Approved* only after the user explicitly approves.
 - The Developer agent must not begin implementation until the user has explicitly approved the plan.
+- `/kickoff <idea>` is the starting point of a new project: it discusses the idea with the user, then fills in the vision and the roadmap (see `.claude/skills/kickoff/SKILL.md`).
 - `/slice <feature>` runs the standard workflow for one slice (see `.claude/skills/slice/SKILL.md`); the same rules apply when steps are run by hand.
 - Discuss and approve architecture before implementation. Work one slice at a time.
 - Build, test, review; no commits or unapproved architecture changes.

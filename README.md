@@ -14,11 +14,11 @@ A small repository scaffold implementing the agreed conventions. No database, au
    .\scripts\rename.ps1 -Name MyProject
    ```
    It renames the solution, the API project, namespaces, client package name, page title and certificate file names, and removes `api/bin` and `api/obj`. The current name is read from `api/*.Api.csproj`, so it can be run again.
-3. Continue with the first-time setup below, then fill in `docs/vision.md` with Claude.
+3. Continue with the first-time setup below, then run `/kickoff <idea>` in Claude Code to discuss your idea and create the vision and the roadmap.
 
 ## First-time setup
 
-1. `cd client && npm install` (FastEndpoints packages are already referenced in the API project; `scripts/setup-api.sh` is only needed to upgrade them)
+1. `cd client && npm install` (FastEndpoints packages are already referenced in the API project; `scripts/setup-api.sh` is only needed to upgrade them, including `FastEndpoints.Testing` in the test project)
 2. Open `MultiAgenticSetup.sln` in Visual Studio and build, or run `dotnet build MultiAgenticSetup.sln`. The build generates the client types.
 3. Terminal A (or F5 in Visual Studio, which uses the `https` profile by default): `dotnet run --project api/MultiAgenticSetup.Api.csproj --launch-profile https`
 4. Terminal B: `cd client && npm run typecheck && npm run dev`
@@ -26,7 +26,7 @@ A small repository scaffold implementing the agreed conventions. No database, au
 
 The API serves `https://localhost:5001/health` and `https://localhost:5001/openapi/v1.json`; `http://localhost:5000` redirects to HTTPS. The `http` profile (HTTP only) is still available.
 
-HTTPS uses the ASP.NET Core development certificate for both the API and the Vite dev server. On first `npm run dev`, `vite.config.ts` exports it once as PEM files to `~/.aspnet/https/` (outside the repo, never committed). If the browser does not trust it, run `dotnet dev-certs https --trust` yourself.
+HTTPS uses the ASP.NET Core development certificate for both the API and the Vite dev server. On first `npm run dev`, `vite.config.ts` exports it as PEM files to `~/.aspnet/https/` (outside the repo, never committed), and exports it again when it has expired. If the browser does not trust it, run `dotnet dev-certs https --trust` yourself.
 
 The client reads the API address from `VITE_API_BASE_URL` in `client/.env.development` via `client/src/api/config.ts`.
 
@@ -49,6 +49,7 @@ The client reads the API address from `VITE_API_BASE_URL` in `client/.env.develo
 
 ## Workflow
 - After API contract changes: build, then `npm run typecheck` in `client`.
-- Product vision lives in `docs/vision.md`, plans in `docs/plans/`.
-- Agent definitions live in `.claude/agents/`. Start with a design discussion, then delegate one approved slice at a time.
+- Product vision lives in `docs/vision.md`, the overall plan in `docs/roadmap.md` and the plan for each slice in `docs/plans/`.
+- `/kickoff <idea>` (`.claude/skills/kickoff/SKILL.md`) is the starting point: idea discussion → vision → your approval → roadmap → your approval. It writes no code. Run it again later to change the vision or the roadmap.
+- Agent definitions live in `.claude/agents/`. The architect and reviewer have read-only tools. The developer and tester are limited by `.claude/hooks/agent-guard.mjs`: no git commands that commit, push or discard work, and edits only within their role. The hook requires that you have trusted the repo folder in Claude Code, and it does not check files written by shell commands. Start with a design discussion, then delegate one approved slice at a time.
 - `/slice <feature>` (`.claude/skills/slice/SKILL.md`) runs one slice through the whole chain: architect plan → your approval → developer → tester → reviewer → fix loop → summary. It stops for your approval of the plan and of the result, and never commits. See `docs/first-task.md`.

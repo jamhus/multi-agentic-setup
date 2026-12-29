@@ -5,5 +5,7 @@
 **/.vite/
 *.user
 .env
+.env.local
+.env.*.local
 .vs/
 *.tsbuildinfo

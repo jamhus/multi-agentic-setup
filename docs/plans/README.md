@@ -1,6 +1,6 @@
 # Implementation plans
 
-One file per slice: `NNN-short-name.md` (e.g. `001-products.md`), copied from `_template.md`.
+One file per slice: `NNN-short-name.md` (e.g. `001-products.md`), copied from `_template.md`. The order of the slices is in `docs/roadmap.md`.
 
 ## Status
 - **Draft**: proposed by the Architect, under discussion. Must not be implemented.

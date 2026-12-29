@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { X509Certificate } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -6,13 +7,18 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // Serve the dev server over HTTPS with the trusted ASP.NET Core development certificate.
-// The certificate is exported once to ~/.aspnet/https (outside the repo, never committed).
+// The certificate is exported to ~/.aspnet/https (outside the repo, never committed) and again when it has expired.
 const certFolder = join(homedir(), '.aspnet', 'https');
 const certFile = join(certFolder, 'multiagenticsetup-client.pem');
 const keyFile = join(certFolder, 'multiagenticsetup-client.key');
 
+const hasValidCertificate = () =>
+  existsSync(certFile) &&
+  existsSync(keyFile) &&
+  new Date(new X509Certificate(readFileSync(certFile)).validTo) > new Date();
+
 const ensureDevCertificate = () => {
-  if (existsSync(certFile) && existsSync(keyFile)) return;
+  if (hasValidCertificate()) return;
   mkdirSync(certFolder, { recursive: true });
   execFileSync('dotnet', ['dev-certs', 'https', '--export-path', certFile, '--format', 'Pem', '--no-password'], {
     stdio: 'inherit',

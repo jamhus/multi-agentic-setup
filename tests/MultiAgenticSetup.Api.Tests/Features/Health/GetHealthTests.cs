@@ -1,6 +1,5 @@
 using System.Net;
 using MultiAgenticSetup.Api.Features.Health;
-using MultiAgenticSetup.Api.Models.Dtos.Health;
 
 namespace MultiAgenticSetup.Api.Tests.Features.Health;
 

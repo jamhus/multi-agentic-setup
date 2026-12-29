@@ -1,6 +1,5 @@
 using FastEndpoints;
 using Microsoft.AspNetCore.Authorization;
-using MultiAgenticSetup.Api.Models.Dtos.Health;
 
 namespace MultiAgenticSetup.Api.Features.Health;
 

@@ -19,7 +19,7 @@ Out of scope:
 |--------|-------|-------------|--------------|
 |        |       |             |              |
 
-DTOs (in `api/Models/Dtos/<Feature>/`) and validation rules:
+DTOs (in `api/Features/<Feature>/<Operation>/`, or `api/Features/<Feature>/` if shared) and validation rules:
 -
 
 ## Client
