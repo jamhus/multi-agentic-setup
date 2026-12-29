@@ -1,0 +1,23 @@
+using System.Text.Json.Serialization;
+using FastEndpoints;
+using FastEndpoints.OpenApi;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddFastEndpoints().OpenApiDocument(o =>
+{
+    o.ShortSchemaNames = true;
+    o.EnableJWTBearerAuth = false;
+});
+builder.Services.AddCors(options => options.AddPolicy("Client", policy =>
+    policy.WithOrigins("https://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+app.UseHttpsRedirection();
+app.UseCors("Client");
+app.UseFastEndpoints(c => c.Serializer.Options.Converters.Add(new JsonStringEnumConverter()));
+app.MapOpenApi();
+
+// Writes obj/openapi/v1.json and exits when started with --export-openapi-docs true (used by the build).
+await app.ExportOpenApiDocsAndExitAsync("v1");
+
+app.Run();

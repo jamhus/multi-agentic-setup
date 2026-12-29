@@ -1,0 +1,54 @@
+# Claude FastEndpoints + React starter
+
+A small repository scaffold implementing the agreed conventions. No database, authentication, or domain logic is assumed.
+
+## Requirements
+- .NET 10 SDK (the API targets `net10.0`; FastEndpoints 9.x requires .NET 10 or later)
+- Node.js 22.13 or later, and npm
+
+## Starting a new project from this template
+
+1. On GitHub: **Use this template → Create a new repository** (the template repo has *Settings → Template repository* enabled). Clone the new repo.
+2. Rename the project (close Visual Studio first), optionally with `-DryRun` to preview:
+   ```powershell
+   .\scripts\rename.ps1 -Name MyProject
+   ```
+   It renames the solution, the API project, namespaces, client package name, page title and certificate file names, and removes `api/bin` and `api/obj`. The current name is read from `api/*.Api.csproj`, so it can be run again.
+3. Continue with the first-time setup below, then fill in `docs/vision.md` with Claude.
+
+## First-time setup
+
+1. `cd client && npm install` (FastEndpoints packages are already referenced in the API project; `scripts/setup-api.sh` is only needed to upgrade them)
+2. Open `MultiAgenticSetup.sln` in Visual Studio and build, or run `dotnet build MultiAgenticSetup.sln`. The build generates the client types.
+3. Terminal A (or F5 in Visual Studio, which uses the `https` profile by default): `dotnet run --project api/MultiAgenticSetup.Api.csproj --launch-profile https`
+4. Terminal B: `cd client && npm run typecheck && npm run dev`
+5. Open `https://localhost:5173`.
+
+The API serves `https://localhost:5001/health` and `https://localhost:5001/openapi/v1.json`; `http://localhost:5000` redirects to HTTPS. The `http` profile (HTTP only) is still available.
+
+HTTPS uses the ASP.NET Core development certificate for both the API and the Vite dev server. On first `npm run dev`, `vite.config.ts` exports it once as PEM files to `~/.aspnet/https/` (outside the repo, never committed). If the browser does not trust it, run `dotnet dev-certs https --trust` yourself.
+
+The client reads the API address from `VITE_API_BASE_URL` in `client/.env.development` via `client/src/api/config.ts`.
+
+## Tests
+- Backend: `tests/MultiAgenticSetup.Api.Tests` (xUnit v3, FastEndpoints.Testing, Shouldly). Run `dotnet test --solution MultiAgenticSetup.sln` from the repo root, or use Test Explorer in Visual Studio. `global.json` opts in to Microsoft.Testing.Platform, which the .NET 10 SDK requires for xUnit v3.
+- Client: Vitest + Testing Library (jsdom). Run `npm test` (once) or `npm run test:watch` in `client`. Test files live next to the code (`*.test.ts(x)`).
+- Validation uses FluentValidation through FastEndpoints `Validator<TRequest>`; no extra package is needed.
+- Node.js 22.13 or later is required. jsdom is kept at version 29 because jsdom 30+ requires Node 22.22+.
+
+## Client type generation
+- Every Debug build of the API starts the app in export mode (`--export-openapi-docs true`), writes `api/obj/openapi/v1.json` and exits, then runs `npm run generate:models` (`client/scripts/generate-models.mjs`).
+- The result is `client/src/models/rawmodels/schema.d.ts`, containing only DTO types: one `export interface` per record and one `export type` string union per enum that an endpoint exposes, named like the C# type (e.g. `import type { HealthResponse } from '../models/rawmodels/schema'`). DTOs no endpoint uses are not generated.
+- Collections, dictionaries and dates are written inline (`ProductResponse[]`, `{ [key: string]: string }`, `string`). Route and operation types (`paths`, `operations`) are not generated. A record without properties is not exported.
+- The script uses `openapi-typescript` as a library for the type mapping and keeps only `components.schemas`.
+- The API does not need to be running. Hot Reload does not regenerate types; rebuild after DTO changes.
+- If `client/node_modules` is missing, the build skips generation with a warning.
+- `npm run generate:models` can be run by hand; it reads the last exported `v1.json`.
+- Schema names are short class names, so DTO names must be unique across the API. Enums are serialized as strings and become string-literal unions.
+- React Query hooks and API fetch functions are handwritten, not generated.
+
+## Workflow
+- After API contract changes: build, then `npm run typecheck` in `client`.
+- Product vision lives in `docs/vision.md`, plans in `docs/plans/`.
+- Agent definitions live in `.claude/agents/`. Start with a design discussion, then delegate one approved slice at a time.
+- `/slice <feature>` (`.claude/skills/slice/SKILL.md`) runs one slice through the whole chain: architect plan → your approval → developer → tester → reviewer → fix loop → summary. It stops for your approval of the plan and of the result, and never commits. See `docs/first-task.md`.

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Relative to this project; FastEndpoints.OpenApi bakes it into the app as a C# string. -->
+    <OpenApiExportPath>obj/openapi</OpenApiExportPath>
+    <ClientDir>$(MSBuildProjectDirectory)/../client</ClientDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FastEndpoints" Version="9.0.0" />
+    <PackageReference Include="FastEndpoints.OpenApi" Version="9.0.0" />
+  </ItemGroup>
+
+  <!--
+    After every Debug build: export the OpenAPI document (the app starts briefly in export mode on a
+    random free port, so a running API does not block it, and exits), then generate
+    client/src/models/rawmodels/schema.d.ts with scripts/generate-models.mjs (DTO types only).
+  -->
+  <Target Name="GenerateClientModels" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
+    <Warning Condition="!Exists('$(ClientDir)/node_modules')" Text="Skipping client model generation: run 'npm install' in client first." />
+    <Exec Condition="Exists('$(ClientDir)/node_modules')" Command="dotnet exec &quot;$(TargetPath)&quot; --export-openapi-docs true --urls http://127.0.0.1:0" WorkingDirectory="$(MSBuildProjectDirectory)" EnvironmentVariables="ASPNETCORE_ENVIRONMENT=Development" />
+    <Exec Condition="Exists('$(ClientDir)/node_modules')" Command="npm run generate:models --silent" WorkingDirectory="$(ClientDir)" />
+  </Target>
+</Project>
